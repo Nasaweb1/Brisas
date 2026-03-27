@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brisas Místicas — Las Grutas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Outfit:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --ink: #0e1a20;
+  --ink-mid: #1d3140;
+  --sea: #1b4f6a;
+  --sea-light: #2d7a9e;
+  --mist: #a8c4d4;
+  --foam: #deedf5;
+  --sand: #f0e6d3;
+  --sand-warm: #e8d5b5;
+  --gold: #c9933a;
+  --gold-light: #e8b96a;
+  --white: #f8f6f2;
+  --ff-display: 'Playfair Display', Georgia, serif;
+  --ff-body: 'Outfit', sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--ff-body);
+  background: var(--ink);
+  color: var(--white);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ── CURSOR ── */
+.cursor {
+  position: fixed;
+  width: 8px; height: 8px;
+  background: var(--gold);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transition: transform 0.15s, opacity 0.2s;
+  transform: translate(-50%, -50%);
+}
+.cursor-ring {
+  position: fixed;
+  width: 36px; height: 36px;
+  border: 1px solid rgba(201,147,58,0.4);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  transition: transform 0.4s cubic-bezier(0.23,1,0.32,1), width 0.3s, height 0.3s, border-color 0.3s;
+  transform: translate(-50%, -50%);
+}
+body:has(a:hover) .cursor-ring,
+body:has(button:hover) .cursor-ring {
+  width: 60px; height: 60px;
+  border-color: rgba(201,147,58,0.8);
+}
+
+/* ── NAV ── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  padding: 1.5rem 4rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  mix-blend-mode: normal;
+}
+
+nav::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(14,26,32,0.9) 0%, transparent 100%);
+  pointer-events: none;
+}
+
+.nav-logo {
+  position: relative;
+  z-index: 1001;
+  background: rgba(14,26,32,0.7);
+  padding: 4px 10px;
+  font-family: var(--ff-display);
+  font-size: 1.1rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: var(--sand);
+  text-decoration: none;
+  position: relative;
+  z-index: 1;
+}
+.nav-logo span { color: var(--gold); font-style: italic; }
+
+.nav-links {
+  display: flex;
+  gap: 2.5rem;
+  list-style: none;
+  position: relative;
+  z-index: 1;
+}
+.nav-links a {
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(240,230,211,0.65);
+  text-decoration: none;
+  font-weight: 300;
+  transition: color 0.3s;
+}
+.nav-links a:hover { color: var(--gold); }
+
+.nav-cta {
+  position: relative;
+  z-index: 1;
+  font-size: 0.72rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--gold);
+  padding: 0.6rem 1.4rem;
+  text-decoration: none;
+  font-weight: 500;
+  transition: background 0.3s, transform 0.2s;
+}
+.nav-cta:hover { background: var(--gold-light); transform: translateY(-1px); }
+
+/* ── HERO ── */
+.hero {
+  height: 100vh;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.hero-slides {
+  position: absolute;
+  inset: 0;
+}
+
+.hero-slide {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0;
+  transition: opacity 1.8s cubic-bezier(0.4,0,0.2,1);
+  transform: scale(1.04);
+  transition: opacity 1.8s ease, transform 8s cubic-bezier(0.25,0.46,0.45,0.94);
+}
+.hero-slide.active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to right, rgba(14,26,32,0.82) 0%, rgba(14,26,32,0.3) 60%, transparent 100%),
+    linear-gradient(to top, rgba(14,26,32,0.9) 0%, transparent 50%);
+}
+
+.hero-content {
+  position: relative;
+  z-index: 5;
+  padding: 0 4rem 6rem;
+  max-width: 680px;
+}
+
+.hero-label {
+  font-size: 0.68rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 300;
+  margin-bottom: 1.2rem;
+  opacity: 0;
+  animation: rise 1s 0.4s forwards;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+.hero-label::before {
+  content: '';
+  width: 32px;
+  height: 1px;
+  background: var(--gold);
+  display: block;
+  flex-shrink: 0;
+}
+
+.hero-title {
+  font-family: var(--ff-display);
+  font-size: clamp(3rem, 6vw, 5.5rem);
+  font-weight: 700;
+  line-height: 0.92;
+  color: var(--white);
+  margin-bottom: 0.2rem;
+  opacity: 0;
+  animation: rise 1s 0.6s forwards;
+  text-shadow: 0 2px 30px rgba(0,0,0,0.8), 0 0 60px rgba(0,0,0,0.6);
+  position: relative;
+  z-index: 2;
+}
+.hero-title em {
+  font-style: italic;
+  color: var(--gold-light);
+  display: block;
+  text-shadow: 0 2px 30px rgba(0,0,0,0.8);
+}
+
+.hero-subtitle {
+  font-family: var(--ff-display);
+  font-size: clamp(1rem, 2vw, 1.4rem);
+  font-weight: 400;
+  font-style: italic;
+  color: var(--mist);
+  margin-bottom: 2rem;
+  margin-top: 0.6rem;
+  opacity: 0;
+  animation: rise 1s 0.8s forwards;
+}
+
+.hero-desc {
+  font-size: 0.9rem;
+  font-weight: 300;
+  color: rgba(168,196,212,0.75);
+  line-height: 1.8;
+  max-width: 440px;
+  margin-bottom: 2.5rem;
+  opacity: 0;
+  animation: rise 1s 1s forwards;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  opacity: 0;
+  animation: rise 1s 1.2s forwards;
+}
+
+.btn-gold {
+  background: var(--gold);
+  color: var(--ink);
+  padding: 0.9rem 2.2rem;
+  font-family: var(--ff-body);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s;
+  display: inline-block;
+}
+.btn-gold:hover { background: var(--gold-light); transform: translateY(-2px); }
+
+.btn-outline {
+  background: transparent;
+  color: var(--sand);
+  padding: 0.9rem 2.2rem;
+  font-family: var(--ff-body);
+  font-size: 0.75rem;
+  font-weight: 300;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border: 1px solid rgba(240,230,211,0.3);
+  cursor: pointer;
+  transition: all 0.3s;
+  display: inline-block;
+}
+.btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+/* Slide indicators */
+.hero-dots {
+  position: absolute;
+  bottom: 2.5rem;
+  right: 4rem;
+  display: flex;
+  gap: 0.5rem;
+  z-index: 5;
+}
+.hero-dot {
+  width: 24px;
+  height: 2px;
+  background: rgba(255,255,255,0.25);
+  cursor: pointer;
+  transition: background 0.3s, width 0.3s;
+  border: none;
+}
+.hero-dot.active { background: var(--gold); width: 40px; }
+
+/* Scroll hint */
+.scroll-hint {
+  position: absolute;
+  bottom: 2.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  z-index: 5;
+  opacity: 0;
+  animation: rise 1s 2s forwards;
+}
+.scroll-hint span {
+  font-size: 0.6rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: rgba(168,196,212,0.5);
+  font-weight: 300;
+}
+.scroll-line {
+  width: 1px;
+  height: 48px;
+  background: linear-gradient(to bottom, var(--gold), transparent);
+  animation: scroll-pulse 2s ease-in-out infinite;
+}
+@keyframes scroll-pulse {
+  0%,100% { opacity: 0.4; transform: scaleY(1); }
+  50% { opacity: 1; transform: scaleY(1.1); }
+}
+
+/* ── STATS BAR ── */
+.stats-bar {
+  background: var(--sea);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid rgba(45,122,158,0.4);
+}
+
+.stat {
+  padding: 2rem;
+  text-align: center;
+  border-right: 1px solid rgba(255,255,255,0.07);
+  position: relative;
+  overflow: hidden;
+}
+.stat:last-child { border-right: none; }
+.stat::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 2px;
+  background: var(--gold);
+  transition: width 0.4s;
+}
+.stat:hover::after { width: 60%; }
+
+.stat-n {
+  font-family: var(--ff-display);
+  font-size: 2.4rem;
+  font-weight: 400;
+  color: var(--gold);
+  line-height: 1;
+  display: block;
+}
+.stat-l {
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(168,196,212,0.6);
+  font-weight: 300;
+  margin-top: 0.4rem;
+  display: block;
+}
+
+/* ── SECTION BASE ── */
+section { padding: 7rem 0; }
+
+.container { max-width: 1200px; margin: 0 auto; padding: 0 4rem; }
+
+.section-kicker {
+  font-size: 0.65rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 400;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-bottom: 1rem;
+}
+.section-kicker::before {
+  content: '';
+  width: 24px;
+  height: 1px;
+  background: var(--gold);
+  flex-shrink: 0;
+}
+
+.section-title {
+  font-family: var(--ff-display);
+  font-size: clamp(2.4rem, 4vw, 3.8rem);
+  font-weight: 400;
+  line-height: 1.05;
+  color: var(--white);
+}
+.section-title em { font-style: italic; color: var(--gold-light); }
+
+/* ── ALOJAMIENTOS ── */
+.alojamientos { background: var(--ink); }
+
+.aloj-intro {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6rem;
+  align-items: end;
+  margin-bottom: 5rem;
+}
+
+.aloj-intro-text p {
+  font-size: 0.95rem;
+  color: rgba(168,196,212,0.7);
+  line-height: 1.9;
+  font-weight: 300;
+  margin-top: 1.5rem;
+}
+
+.aloj-intro-quote {
+  border-left: 2px solid var(--gold);
+  padding-left: 2rem;
+}
+.aloj-intro-quote blockquote {
+  font-family: var(--ff-display);
+  font-size: 1.35rem;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--sand);
+  line-height: 1.5;
+}
+.aloj-intro-quote cite {
+  font-size: 0.72rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-style: normal;
+  display: block;
+  margin-top: 1rem;
+  font-weight: 400;
+}
+
+.aloj-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  grid-template-rows: auto auto;
+  gap: 3px;
+}
+
+.aloj-card {
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+.aloj-card:first-child { grid-row: span 2; }
+
+.aloj-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.8s cubic-bezier(0.25,0.46,0.45,0.94);
+  display: block;
+  min-height: 280px;
+}
+.aloj-card:first-child .aloj-img { min-height: 600px; }
+.aloj-card:hover .aloj-img { transform: scale(1.05); }
+
+.aloj-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(14,26,32,0.9) 0%, rgba(14,26,32,0.1) 60%);
+  transition: background 0.4s;
+}
+.aloj-card:hover .aloj-overlay {
+  background: linear-gradient(to top, rgba(14,26,32,0.95) 0%, rgba(14,26,32,0.3) 60%);
+}
+
+.aloj-info {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  padding: 2rem;
+}
+
+.aloj-tag {
+  font-size: 0.62rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 400;
+  margin-bottom: 0.4rem;
+  display: block;
+}
+
+.aloj-name {
+  font-family: var(--ff-display);
+  font-size: 1.8rem;
+  font-weight: 400;
+  color: var(--white);
+  line-height: 1.1;
+  margin-bottom: 0.5rem;
+}
+.aloj-card:first-child .aloj-name { font-size: 2.4rem; }
+
+.aloj-cap {
+  font-size: 0.78rem;
+  color: rgba(168,196,212,0.7);
+  font-weight: 300;
+  transform: translateY(8px);
+  opacity: 0;
+  transition: all 0.4s;
+}
+.aloj-card:hover .aloj-cap { transform: translateY(0); opacity: 1; }
+
+/* ── GALERÍA ── */
+.galeria { background: var(--ink-mid); overflow: hidden; padding-top: 0; padding-bottom: 0; }
+
+.galeria-header { padding: 7rem 0 4rem; }
+
+.galeria-strip {
+  display: flex;
+  gap: 3px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 3px;
+  cursor: grab;
+}
+.galeria-strip::-webkit-scrollbar { display: none; }
+.galeria-strip:active { cursor: grabbing; }
+
+.galeria-item {
+  flex-shrink: 0;
+  width: 340px;
+  height: 460px;
+  overflow: hidden;
+  position: relative;
+}
+.galeria-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s cubic-bezier(0.25,0.46,0.45,0.94), filter 0.4s;
+  filter: brightness(0.85) saturate(0.9);
+}
+.galeria-item:hover img {
+  transform: scale(1.06);
+  filter: brightness(1) saturate(1.1);
+}
+
+.galeria-footer { padding: 3rem 0 7rem; }
+
+/* ── AMENITIES ── */
+.amenities { background: var(--ink); }
+
+.amenities-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  margin-top: 4rem;
+  background: rgba(45,122,158,0.15);
+  border: 1px solid rgba(45,122,158,0.15);
+}
+
+.amenity {
+  background: var(--ink);
+  padding: 2.5rem 2rem;
+  transition: background 0.3s;
+  text-align: center;
+}
+.amenity:hover { background: rgba(29,49,64,0.8); }
+
+.amenity-icon {
+  width: 52px;
+  height: 52px;
+  border: 1px solid rgba(201,147,58,0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1.2rem;
+  font-size: 1.4rem;
+  transition: border-color 0.3s, background 0.3s;
+}
+.amenity:hover .amenity-icon {
+  border-color: var(--gold);
+  background: rgba(201,147,58,0.08);
+}
+
+.amenity-name {
+  font-family: var(--ff-display);
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--sand);
+  margin-bottom: 0.4rem;
+}
+.amenity-desc {
+  font-size: 0.78rem;
+  color: rgba(168,196,212,0.5);
+  font-weight: 300;
+  line-height: 1.6;
+}
+
+/* ── UBICACIÓN ── */
+.ubicacion { background: var(--ink-mid); }
+
+.ubicacion-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5rem;
+  align-items: center;
+  margin-top: 4rem;
+}
+
+.ubicacion-map {
+  aspect-ratio: 4/3;
+  background: var(--sea);
+  position: relative;
+  overflow: hidden;
+}
+
+.ubicacion-map iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  filter: grayscale(30%) contrast(1.1);
+}
+
+.ubicacion-details { display: flex; flex-direction: column; gap: 2rem; }
+
+.ubicacion-item {
+  display: flex;
+  gap: 1.2rem;
+  align-items: flex-start;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid rgba(45,122,158,0.2);
+}
+.ubicacion-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+.ubicacion-icon {
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(201,147,58,0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  flex-shrink: 0;
+  color: var(--gold);
+}
+
+.ubicacion-label {
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 400;
+  margin-bottom: 0.3rem;
+}
+.ubicacion-text {
+  font-size: 0.9rem;
+  color: var(--sand);
+  font-weight: 300;
+  line-height: 1.5;
+}
+.ubicacion-text strong {
+  font-weight: 500;
+  color: var(--white);
+}
+
+/* ── RESERVA ── */
+.reserva {
+  background: var(--sea);
+  position: relative;
+  overflow: hidden;
+}
+
+
+
+.reserva-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6rem;
+  align-items: center;
+}
+
+.reserva-pitch .section-title { margin-bottom: 1.5rem; }
+
+.reserva-pitch p {
+  font-size: 0.92rem;
+  color: rgba(222,237,245,0.7);
+  line-height: 1.8;
+  font-weight: 300;
+  margin-bottom: 2rem;
+}
+
+.precio-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(201,147,58,0.15);
+  border: 1px solid rgba(201,147,58,0.4);
+  padding: 0.6rem 1.2rem;
+  margin-bottom: 2rem;
+}
+.precio-badge span {
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 400;
+}
+
+.reserva-form {
+  background: rgba(14,26,32,0.6);
+  border: 1px solid rgba(45,122,158,0.3);
+  padding: 2.5rem;
+  backdrop-filter: blur(10px);
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+.form-group:last-of-type { margin-bottom: 1.5rem; }
+
+.form-label {
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(168,196,212,0.6);
+  font-weight: 400;
+}
+
+.form-input, .form-select, .form-textarea {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(45,122,158,0.3);
+  padding: 0.75rem 1rem;
+  color: var(--white);
+  font-family: var(--ff-body);
+  font-size: 0.88rem;
+  font-weight: 300;
+  outline: none;
+  transition: border-color 0.2s;
+  width: 100%;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  border-color: var(--gold);
+}
+.form-input::placeholder, .form-textarea::placeholder {
+  color: rgba(168,196,212,0.3);
+}
+.form-select { cursor: pointer; }
+.form-select option { background: var(--ink); }
+.form-textarea { min-height: 90px; resize: vertical; }
+
+.whatsapp-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  width: 100%;
+  background: #25D366;
+  color: white;
+  padding: 1rem;
+  font-family: var(--ff-body);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s;
+  text-decoration: none;
+  margin-bottom: 0.75rem;
+}
+.whatsapp-btn:hover { background: #1ebe5a; transform: translateY(-1px); }
+
+.wa-icon {
+  width: 20px;
+  height: 20px;
+  fill: white;
+}
+
+.form-submit {
+  display: block;
+  width: 100%;
+  background: var(--gold);
+  color: var(--ink);
+  padding: 1rem;
+  font-family: var(--ff-body);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.form-submit:hover { background: var(--gold-light); transform: translateY(-1px); }
+
+/* ── FOOTER ── */
+footer {
+  background: rgba(8,16,20,1);
+  padding: 4rem;
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: 4rem;
+  border-top: 1px solid rgba(45,122,158,0.15);
+}
+
+.footer-brand {}
+.footer-logo-text {
+  font-family: var(--ff-display);
+  font-size: 1.3rem;
+  font-weight: 400;
+  color: var(--sand);
+  margin-bottom: 1rem;
+}
+.footer-logo-text em { font-style: italic; color: var(--gold); }
+.footer-desc {
+  font-size: 0.82rem;
+  color: rgba(168,196,212,0.45);
+  font-weight: 300;
+  line-height: 1.8;
+  max-width: 280px;
+}
+
+.footer-col-title {
+  font-size: 0.65rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 400;
+  margin-bottom: 1.2rem;
+}
+
+.footer-links { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
+.footer-links a {
+  font-size: 0.83rem;
+  color: rgba(168,196,212,0.5);
+  text-decoration: none;
+  font-weight: 300;
+  transition: color 0.2s;
+}
+.footer-links a:hover { color: var(--gold); }
+
+.footer-contact-item {
+  font-size: 0.83rem;
+  color: rgba(168,196,212,0.5);
+  font-weight: 300;
+  margin-bottom: 0.6rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.footer-bottom {
+  background: rgba(8,16,20,1);
+  padding: 1.2rem 4rem;
+  border-top: 1px solid rgba(45,122,158,0.08);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.footer-copy {
+  font-size: 0.7rem;
+  color: rgba(168,196,212,0.25);
+  font-weight: 300;
+}
+
+/* ── REVEAL ANIMATIONS ── */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.9s cubic-bezier(0.25,0.46,0.45,0.94),
+              transform 0.9s cubic-bezier(0.25,0.46,0.45,0.94);
+}
+.reveal.delay-1 { transition-delay: 0.1s; }
+.reveal.delay-2 { transition-delay: 0.2s; }
+.reveal.delay-3 { transition-delay: 0.3s; }
+.reveal.delay-4 { transition-delay: 0.4s; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* Reveal from left */
+.reveal-left {
+  opacity: 0;
+  transform: translateX(-40px);
+  transition: opacity 0.9s ease, transform 0.9s ease;
+}
+.reveal-left.visible { opacity: 1; transform: translateX(0); }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cur"></div>
+<div class="cursor-ring" id="curRing"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">Brisas <span>Místicas</span></a>
+  <ul class="nav-links">
+    <li><a href="#alojamientos">Alojamientos</a></li>
+    <li><a href="#galeria">Galería</a></li>
+    <li><a href="#ubicacion">Ubicación</a></li>
+  </ul>
+  <a href="https://wa.me/5492996301520" class="nav-cta" target="_blank">Reservar →</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-slides" id="slides">
+    <div class="hero-slide active" style="background-image: url('https://www.brisasmisticas.com.ar/lg_imagenes/complejo-brisas-misticas/frentes_exteriores_y_comedor_20260115191250.jpg')"></div>
+    <div class="hero-slide" style="background-image: url('https://www.brisasmisticas.com.ar/lg_imagenes/complejo-brisas-misticas/frentes_exteriores_y_comedor_20260115192317.jpg')"></div>
+    <div class="hero-slide" style="background-image: url('https://www.brisasmisticas.com.ar/lg_imagenes/complejo-brisas-misticas/frentes_exteriores_y_comedor_20250207163212.jpg')"></div>
+    <div class="hero-slide" style="background-image: url('https://www.brisasmisticas.com.ar/lg_imagenes/complejo-brisas-misticas/frentes_exteriores_y_comedor_20260115190739.jpg')"></div>
+  </div>
+  <div class="hero-overlay"></div>
+
+  <div class="hero-content">
+    <div class="hero-label">Las Grutas · Río Negro · Patagonia</div>
+    <h1 class="hero-title">
+      Brisas
+      <em>Místicas</em>
+    </h1>
+    <p class="hero-subtitle">Donde el mar patagónico se vuelve hogar</p>
+    <p class="hero-desc">Habitaciones con desayuno, departamentos dúplex y suites familiares a 700 metros del mar más cálido de la Patagonia. Atendido por sus dueños desde hace más de 15 años.</p>
+    <div class="hero-actions">
+      <a href="#reserva" class="btn-gold">Consultar disponibilidad</a>
+      <a href="#galeria" class="btn-outline">Ver complejo ↓</a>
+    </div>
+  </div>
+
+  <div class="hero-dots" id="dots"></div>
+
+  <div class="scroll-hint">
+    <span>Descubrí</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat reveal delay-1">
+    <span class="stat-n">+15</span>
+    <span class="stat-l">Años en Las Grutas</span>
+  </div>
+  <div class="stat reveal delay-2">
+    <span class="stat-n">700m</span>
+    <span class="stat-l">Al mar</span>
+  </div>
+  <div class="stat reveal delay-3">
+    <span class="stat-n">3</span>
+    <span class="stat-l">Tipos de alojamiento</span>
+  </div>
+  <div class="stat reveal delay-4">
+    <span class="stat-n">0%</span>
+    <span class="stat-l">Comisiones · Directo</span>
+  </div>
+</div>
+
+<!-- ALOJAMIENTOS -->
+<section class="alojamientos" id="alojamientos">
+  <div class="container">
+    <div class="aloj-intro">
+      <div class="aloj-intro-text reveal-left">
+        <div class="section-kicker">El complejo</div>
+        <h2 class="section-title">Tres formas de<br><em>vivir Las Grutas</em></h2>
+        <p>Un complejo familiar con décadas de historia en Las Grutas. Habitaciones confortables con desayuno incluido y departamentos dúplex completamente equipados — cada espacio pensado para que vuelvas.</p>
+      </div>
+      <div class="aloj-intro-quote reveal">
+        <blockquote>"Nuestro objetivo principal es brindar el mejor confort y lograr que nuestras visitas regresen año a año."</blockquote>
+        <cite>Los dueños · Complejo Brisas Místicas</cite>
+      </div>
+    </div>
+
+    <div class="aloj-grid reveal">
+      <div class="aloj-card">
+        <img class="aloj-img" src="https://www.brisasmisticas.com.ar/lg_imagenes/complejo-brisas-misticas/frentes_exteriores_y_comedor_20260115191844.jpg" alt="Frente del complejo" loading="lazy">
+        <div class="aloj-overlay"></div>
+        <div class="aloj-info">
+          <span class="aloj-tag">Complejo principal</span>
+          <div class="aloj-name">Hotel &<br>Habitaciones</div>
+          <div class="aloj-cap">Con y sin A.A · Desayuno incluido · Para 2 a 4 personas · Baño privado · TV LCD cable · Servicio de ropa blanca</div>
+        </div>
+      </div>
+      <div class="aloj-card">
+        <img class="aloj-img" src="https://www.brisasmisticas.com.ar/lg_imagenes/complejo-brisas-misticas/habitaciones_con_aa_20200205182343.jpg" alt="Habitación con A.A." loading="lazy">
+        <div class="aloj-overlay"></div>
+        <div class="aloj-info">
+          <span class="aloj-tag">Confort premium</span>
+          <div class="aloj-name">Habitaciones<br>con A.A.</div>
+          <div class="aloj-cap">Aire acondicionado · Sommier 2/3 plazas · TV LCD · Para 2-4 personas</div>
+        </div>
+      </div>
+      <div class="aloj-card">
+        <img class="aloj-img" src="https://www.brisasmisticas.com.ar/lg_imagenes/complejo-brisas-misticas/frentes_exteriores_y_comedor_20260115193221.jpeg" alt="Departamentos dúplex" loading="lazy">
+        <div class="aloj-overlay"></div>
+        <div class="aloj-info">
+          <span class="aloj-tag">Máxima independencia</span>
+          <div class="aloj-name">Deptos<br>Dúplex</div>
+          <div class="aloj-cap">2 dormitorios · Parrilla privada · Cocina completa · Hasta 5 personas · A 700m del mar</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GALERÍA -->
+<section class="galeria" id="galeria">
+  <div class="container galeria-header">
+    <div class="section-kicker reveal">El complejo en imágenes</div>
+    <h2 class="section-title reveal delay-1">Un vistazo a tu<br><em>próxima estadía</em></h2>
+  </div>
+
+  <div class="galeria-strip" id="galeriaStrip">
+    <div class="galeria-item">
+      <img src="https://www.brisasmisticas.com.ar/lg_imagenes/complejo-brisas-misticas/frentes_exteriores_y_comedor_20260115191250.jpg" alt="Exterior" loading="lazy">
+    </div>
+    <div class="galeria-item">
+      <img src="https://www.brisasmisticas.com.ar/lg_imagenes/complejo-brisas-misticas/frentes_exteriores_y_comedor_20260115192317.jpg" alt="Exterior" loading="lazy">
+    </div>
+    <div class="galeria-item">
+      <img src="https://www.brisasmisticas.com.ar/lg_imagenes/complejo-brisas-misticas/habitaciones_con_aa_20200205182356.jpg" alt="Habitación" loading="lazy">
+    </div>
+    <div class="galeria-item">
+      <img src="https://www.brisasmisticas.com.ar/lg_imagenes/complejo-brisas-misticas/frentes_exteriores_y_comedor_20260115193415.jpeg" alt="Comedor" loading="lazy">
+    </div>
+    <div class="galeria-item">
+      <img src="https://www.brisasmisticas.com.ar/lg_imagenes/complejo-brisas-misticas/habitaciones_sin_aa_20200205182843.jpg" alt="Habitación" loading="lazy">
+    </div>
+    <div class="galeria-item">
+      <img src="https://www.brisasmisticas.com.ar/lg_imagenes/complejo-brisas-misticas/frentes_exteriores_y_comedor_20250207163223.jpg" alt="Exterior" loading="lazy">
+    </div>
+    <div class="galeria-item">
+      <img src="https://www.brisasmisticas.com.ar/lg_imagenes/complejo-brisas-misticas/habitaciones_con_aa_20200205182414.jpg" alt="Habitación A.A." loading="lazy">
+    </div>
+    <div class="galeria-item">
+      <img src="https://www.brisasmisticas.com.ar/lg_imagenes/complejo-brisas-misticas/frentes_exteriores_y_comedor_20260115190739.jpg" alt="Exterior" loading="lazy">
+    </div>
+  </div>
+
+  <div class="container galeria-footer">
+    <p class="reveal" style="font-size:0.8rem; color:rgba(168,196,212,0.4); font-weight:300; letter-spacing:0.1em;">← Deslizá para ver más imágenes del complejo</p>
+  </div>
+</section>
+
+<!-- AMENITIES -->
+<section class="amenities">
+  <div class="container">
+    <div class="section-kicker reveal">Todo incluido</div>
+    <h2 class="section-title reveal delay-1">Lo que encontrás<br><em>en Brisas Místicas</em></h2>
+    <div class="amenities-grid">
+      <div class="amenity reveal delay-1">
+        <div class="amenity-icon">☕</div>
+        <div class="amenity-name">Desayuno</div>
+        <div class="amenity-desc">Incluido en habitaciones del hotel</div>
+      </div>
+      <div class="amenity reveal delay-2">
+        <div class="amenity-icon">❄️</div>
+        <div class="amenity-name">Aire acondicionado</div>
+        <div class="amenity-desc">En habitaciones premium y dúplex</div>
+      </div>
+      <div class="amenity reveal delay-3">
+        <div class="amenity-icon">🔥</div>
+        <div class="amenity-name">Parrilla privada</div>
+        <div class="amenity-desc">En departamentos dúplex</div>
+      </div>
+      <div class="amenity reveal delay-4">
+        <div class="amenity-icon">🅿️</div>
+        <div class="amenity-name">Estacionamiento</div>
+        <div class="amenity-desc">Interno y externo · Sereno nocturno</div>
+      </div>
+      <div class="amenity reveal delay-1">
+        <div class="amenity-icon">📺</div>
+        <div class="amenity-name">TV Cable</div>
+        <div class="amenity-desc">LCD en todas las habitaciones</div>
+      </div>
+      <div class="amenity reveal delay-2">
+        <div class="amenity-icon">🏠</div>
+        <div class="amenity-name">Quincho compartido</div>
+        <div class="amenity-desc">Con heladeras para pasajeros</div>
+      </div>
+      <div class="amenity reveal delay-3">
+        <div class="amenity-icon">🛏️</div>
+        <div class="amenity-name">Ropa blanca</div>
+        <div class="amenity-desc">Sábanas y toallas incluidas</div>
+      </div>
+      <div class="amenity reveal delay-4">
+        <div class="amenity-icon">👨‍👩‍👧</div>
+        <div class="amenity-name">Trato familiar</div>
+        <div class="amenity-desc">Atendido por sus propios dueños</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- UBICACIÓN -->
+<section class="ubicacion" id="ubicacion">
+  <div class="container">
+    <div class="section-kicker reveal">Cómo llegar</div>
+    <h2 class="section-title reveal delay-1">En el corazón<br><em>de Las Grutas</em></h2>
+    <div class="ubicacion-grid">
+      <div class="ubicacion-map reveal-left">
+        <iframe
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2991.5!2d-65.0720!3d-40.8120!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zNDDCsDQ4JzQzLjIiUyA2NcKwMDQnMTkuMiJX!5e0!3m2!1ses!2sar!4v1234567890"
+          allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade">
+        </iframe>
+      </div>
+      <div class="ubicacion-details">
+        <div class="ubicacion-item reveal delay-1">
+          <div class="ubicacion-icon">📍</div>
+          <div>
+            <div class="ubicacion-label">Dirección</div>
+            <div class="ubicacion-text"><strong>Los Berros 9 esq. Jacobacci</strong><br>Acceso sur de Las Grutas, Río Negro</div>
+          </div>
+        </div>
+        <div class="ubicacion-item reveal delay-2">
+          <div class="ubicacion-icon">🌊</div>
+          <div>
+            <div class="ubicacion-label">Distancia al mar</div>
+            <div class="ubicacion-text"><strong>700 metros</strong> a la 3ra bajada al mar · Caminata de 8 minutos</div>
+          </div>
+        </div>
+        <div class="ubicacion-item reveal delay-3">
+          <div class="ubicacion-icon">📞</div>
+          <div>
+            <div class="ubicacion-label">Contacto directo</div>
+            <div class="ubicacion-text"><strong>+54 9 299 630-1520</strong><br>WhatsApp disponible</div>
+          </div>
+        </div>
+        <div class="ubicacion-item reveal delay-4">
+          <div class="ubicacion-icon">🚗</div>
+          <div>
+            <div class="ubicacion-label">Cómo llegar</div>
+            <div class="ubicacion-text">Por Ruta 3 desde Buenos Aires<br><strong>1.150 km · ~11 horas</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RESERVA -->
+<section class="reserva" id="reserva">
+  <div class="container">
+    <div class="reserva-grid">
+      <div class="reserva-pitch reveal-left">
+        <div class="section-kicker">Reserva directa</div>
+        <h2 class="section-title">Sin comisiones.<br><em>Mejor precio.</em></h2>
+        <p>Reservando directamente con nosotros — sin intermediarios como Booking o Airbnb — garantizamos el mejor precio disponible. Te respondemos a la brevedad.</p>
+        <div class="precio-badge">
+          <span>✓ Precio directo garantizado</span>
+        </div>
+        <a href="https://wa.me/5492996301520?text=Hola%2C%20quiero%20consultar%20sobre%20disponibilidad%20en%20Brisas%20M%C3%ADsticas" target="_blank" class="btn-gold" style="display:inline-block">
+          Consultar por WhatsApp →
+        </a>
+      </div>
+
+      <div class="reserva-form reveal">
+        <a href="https://wa.me/5492996301520?text=Hola%2C%20quiero%20consultar%20sobre%20disponibilidad%20en%20Brisas%20M%C3%ADsticas"
+           target="_blank"
+           class="whatsapp-btn">
+          <svg class="wa-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+          </svg>
+          Escribinos por WhatsApp
+        </a>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Fecha ingreso</label>
+            <input type="date" class="form-input" id="fi">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Fecha egreso</label>
+            <input type="date" class="form-input" id="fe">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Huéspedes</label>
+            <select class="form-select">
+              <option value="">¿Cuántos?</option>
+              <option>1 persona</option>
+              <option>2 personas</option>
+              <option>3 personas</option>
+              <option>4 personas</option>
+              <option>5+ personas</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Tipo</label>
+            <select class="form-select">
+              <option value="">Alojamiento</option>
+              <option>Habitación con A.A.</option>
+              <option>Habitación sin A.A.</option>
+              <option>Departamento dúplex</option>
+              <option>Depto. 1 dormitorio</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tu nombre</label>
+          <input type="text" class="form-input" placeholder="Nombre completo">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email / WhatsApp</label>
+          <input type="text" class="form-input" placeholder="Para responder a tu consulta">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Consulta</label>
+          <textarea class="form-textarea" placeholder="¿Alguna pregunta especial?"></textarea>
+        </div>
+        <button class="form-submit" onclick="enviarConsulta()">Enviar consulta →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">
+    <div class="footer-logo-text">Brisas <em>Místicas</em></div>
+    <p class="footer-desc">Complejo familiar en Las Grutas, Río Negro. Más de 15 años brindando confort y hospitalidad a orillas del golfo San Matías.</p>
+  </div>
+  <div>
+    <div class="footer-col-title">Navegación</div>
+    <ul class="footer-links">
+      <li><a href="#alojamientos">Alojamientos</a></li>
+      <li><a href="#galeria">Galería</a></li>
+      <li><a href="#ubicacion">Ubicación</a></li>
+      <li><a href="#reserva">Reservas</a></li>
+    </ul>
+  </div>
+  <div>
+    <div class="footer-col-title">Contacto</div>
+    <div class="footer-contact-item">📍 Los Berros 9 esq. Jacobacci</div>
+    <div class="footer-contact-item">📞 +54 9 299 630-1520</div>
+    <div class="footer-contact-item">🌊 Las Grutas, Río Negro</div>
+  </div>
+</footer>
+<div class="footer-bottom">
+  <span class="footer-copy">© 2025 Complejo Brisas Místicas · Las Grutas</span>
+  <span class="footer-copy">Diseño: nasaweb · Reserva directa sin comisiones</span>
+</div>
+
+<script>
+// ── CURSOR ──
+const cur = document.getElementById('cur');
+const curRing = document.getElementById('curRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cur.style.left = mx + 'px'; cur.style.top = my + 'px';
+});
+(function animRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  curRing.style.left = rx + 'px'; curRing.style.top = ry + 'px';
+  requestAnimationFrame(animRing);
+})();
+
+// ── HERO SLIDESHOW ──
+const slides = document.querySelectorAll('.hero-slide');
+const dotsContainer = document.getElementById('dots');
+let current = 0;
+
+slides.forEach((_, i) => {
+  const btn = document.createElement('button');
+  btn.className = 'hero-dot' + (i === 0 ? ' active' : '');
+  btn.onclick = () => goTo(i);
+  dotsContainer.appendChild(btn);
+});
+
+function goTo(n) {
+  slides[current].classList.remove('active');
+  document.querySelectorAll('.hero-dot')[current].classList.remove('active');
+  current = n;
+  slides[current].classList.add('active');
+  document.querySelectorAll('.hero-dot')[current].classList.add('active');
+}
+
+setInterval(() => goTo((current + 1) % slides.length), 5500);
+
+// ── GALERÍA DRAG SCROLL ──
+const strip = document.getElementById('galeriaStrip');
+let isDown = false, startX, scrollLeft;
+strip.addEventListener('mousedown', e => {
+  isDown = true; strip.classList.add('active');
+  startX = e.pageX - strip.offsetLeft;
+  scrollLeft = strip.scrollLeft;
+});
+strip.addEventListener('mouseleave', () => { isDown = false; });
+strip.addEventListener('mouseup', () => { isDown = false; });
+strip.addEventListener('mousemove', e => {
+  if (!isDown) return;
+  e.preventDefault();
+  const x = e.pageX - strip.offsetLeft;
+  strip.scrollLeft = scrollLeft - (x - startX) * 1.5;
+});
+
+// ── SCROLL REVEAL ──
+const revealObs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal, .reveal-left').forEach(el => revealObs.observe(el));
+
+// ── DATES ──
+const today = new Date();
+const w1 = new Date(today); w1.setDate(today.getDate() + 14);
+const w2 = new Date(today); w2.setDate(today.getDate() + 21);
+const fmt = d => d.toISOString().split('T')[0];
+if (document.getElementById('fi')) {
+  document.getElementById('fi').value = fmt(w1);
+  document.getElementById('fe').value = fmt(w2);
+}
+
+// ── FORM ──
+function enviarConsulta() {
+  const nombre = document.querySelector('.form-input[placeholder="Nombre completo"]').value;
+  const fi = document.getElementById('fi').value;
+  const fe = document.getElementById('fe').value;
+  const hues = document.querySelector('select').value;
+  const consulta = document.querySelector('.form-textarea').value;
+
+  if (!nombre || !fi) {
+    alert('Por favor completá tu nombre y fechas.');
+    return;
+  }
+
+  const msg = encodeURIComponent(
+    `Hola! Mi nombre es ${nombre}.\n` +
+    `Quiero consultar disponibilidad en Brisas Místicas.\n` +
+    `Ingreso: ${fi} · Egreso: ${fe}\n` +
+    `Huéspedes: ${hues}\n` +
+    (consulta ? `Consulta: ${consulta}` : '')
+  );
+  window.open(`https://wa.me/5492996301520?text=${msg}`, '_blank');
+}
+</script>
+</body>
+</html>
